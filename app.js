@@ -1,122 +1,15 @@
-const sampleTasks = [
-  { id: 1, title: "Review Chapter 1", subject: "Research", dueDate: "2026-12-23", completed: false },
-  { id: 2, title: "Prepare mobile app wireframes", subject: "Mobile Application Development", dueDate: "2026-12-24", completed: false },
-  { id: 3, title: "Submit activity worksheet", subject: "Programming", dueDate: "2026-12-19", completed: true }
+const sampleTasks=[
+{id:1,title:"Math Homework",subject:"Mathematics",dueDate:"2026-12-22",priority:"High",progress:70,completed:false},
+{id:2,title:"Project Proposal",subject:"Mobile Application Development",dueDate:"2026-12-21",priority:"Medium",progress:50,completed:false},
+{id:3,title:"Read Chapter 5",subject:"Science",dueDate:"2026-12-24",priority:"Low",progress:20,completed:false},
+{id:4,title:"Review Chapter 1",subject:"Research",dueDate:"2026-12-23",priority:"Medium",progress:100,completed:true},
+{id:5,title:"Submit activity worksheet",subject:"Programming",dueDate:"2026-12-19",priority:"Low",progress:100,completed:true}
 ];
-
-let tasks = [...sampleTasks];
-let currentFilter = "all";
-
-const taskForm = document.querySelector("#task-form");
-const taskList = document.querySelector("#task-list");
-const emptyState = document.querySelector("#empty-state");
-
-function formatDate(dateString) {
-  if (!dateString) return "No due date";
-  const date = new Date(dateString + "T00:00:00");
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-}
-
-function updateSummary() {
-  document.querySelector("#total-count").textContent = tasks.length;
-  document.querySelector("#pending-count").textContent = tasks.filter(task => !task.completed).length;
-  document.querySelector("#completed-count").textContent = tasks.filter(task => task.completed).length;
-}
-
-function getVisibleTasks() {
-  if (currentFilter === "pending") return tasks.filter(task => !task.completed);
-  if (currentFilter === "done") return tasks.filter(task => task.completed);
-  return tasks;
-}
-
-function renderTasks() {
-  taskList.replaceChildren();
-  const visibleTasks = getVisibleTasks();
-  emptyState.hidden = visibleTasks.length > 0;
-
-  visibleTasks.forEach(task => {
-    const item = document.createElement("article");
-    item.className = "task-item" + (task.completed ? " completed" : "");
-
-    const checkbox = document.createElement("input");
-    checkbox.className = "task-check";
-    checkbox.type = "checkbox";
-    checkbox.checked = task.completed;
-    checkbox.setAttribute("aria-label", "Mark " + task.title + " as complete");
-    checkbox.addEventListener("change", () => {
-      task.completed = checkbox.checked;
-      renderTasks();
-    });
-
-    const info = document.createElement("div");
-    info.className = "task-info";
-    const title = document.createElement("span");
-    title.className = "task-title";
-    title.textContent = task.title;
-    const meta = document.createElement("span");
-    meta.className = "task-meta";
-    meta.textContent = task.subject;
-    info.append(title, meta);
-
-    const due = document.createElement("span");
-    due.className = "due-date";
-    due.textContent = formatDate(task.dueDate);
-
-    const remove = document.createElement("button");
-    remove.className = "delete-button";
-    remove.type = "button";
-    remove.textContent = "Delete";
-    remove.setAttribute("aria-label", "Delete " + task.title);
-    remove.addEventListener("click", () => {
-      tasks = tasks.filter(item => item.id !== task.id);
-      renderTasks();
-    });
-
-    item.append(checkbox, info, due, remove);
-    taskList.append(item);
-  });
-
-  updateSummary();
-}
-
-taskForm.addEventListener("submit", event => {
-  event.preventDefault();
-  const formData = new FormData(taskForm);
-  const title = String(formData.get("title")).trim();
-  const subject = String(formData.get("subject")).trim();
-  const dueDate = String(formData.get("dueDate"));
-
-  if (!title || !subject || !dueDate) return;
-
-  tasks.unshift({
-    id: Date.now(),
-    title,
-    subject,
-    dueDate,
-    completed: false
-  });
-
-  taskForm.reset();
-  renderTasks();
-  document.querySelector("#task-title").focus();
-});
-
-document.querySelectorAll(".filter-button").forEach(button => {
-  button.addEventListener("click", () => {
-    currentFilter = button.dataset.filter;
-    document.querySelectorAll(".filter-button").forEach(filterButton => {
-      const selected = filterButton === button;
-      filterButton.classList.toggle("active", selected);
-      filterButton.setAttribute("aria-pressed", String(selected));
-    });
-    renderTasks();
-  });
-});
-
-document.querySelector("#today-date").textContent = new Date().toLocaleDateString(undefined, {
-  weekday: "short",
-  month: "short",
-  day: "numeric"
-});
-
-renderTasks();
+let tasks=[...sampleTasks],currentFilter="ongoing";
+const list=document.querySelector("#task-list"),empty=document.querySelector("#empty-state");
+const formatDate=value=>new Date(value+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+function updateProgress(){const ongoing=tasks.filter(t=>!t.completed).length,total=tasks.length,done=tasks.filter(t=>t.completed).length,pct=total?Math.round(done/total*100):0;document.querySelector("#ongoing-count").textContent=ongoing+" of "+total;document.querySelector("#progress-percent").textContent=pct+"%";document.querySelector("#progress-ring").style.background="conic-gradient(#12a978 "+pct*3.6+"deg,#d9d0f3 0deg)";}
+function render(){list.replaceChildren();const visible=tasks.filter(t=>currentFilter==="all"||(currentFilter==="done"?t.completed:!t.completed));empty.hidden=visible.length>0;visible.forEach(task=>{const card=document.createElement("article");card.className="task-item priority-"+task.priority.toLowerCase();const main=document.createElement("div");main.className="task-main";const title=document.createElement("div");title.className="task-title";title.textContent=task.title;const meta=document.createElement("span");meta.className="task-meta";meta.textContent=task.subject+" · Due "+formatDate(task.dueDate);const desc=document.createElement("p");desc.className="task-description";desc.textContent=task.completed?"This task has been completed.":"Keep working on this task and update its progress.";const progress=document.createElement("div");progress.className="task-progress-line";const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("span");fill.style.width=task.progress+"%";bar.append(fill);const pct=document.createElement("span");pct.className="percent";pct.textContent=task.progress+"%";progress.append(bar,pct);main.append(title,meta,desc,progress);const side=document.createElement("div");side.className="task-actions";const pill=document.createElement("span");pill.className="pill "+task.priority.toLowerCase();pill.textContent=task.completed?"Completed":task.priority;side.append(pill);if(!task.completed){const advance=document.createElement("button");advance.className="button button-soft";advance.textContent=task.progress>=70?"Mark Done":"Update progress";advance.addEventListener("click",()=>{if(task.progress>=70){task.completed=true;task.progress=100;}else{task.progress=Math.min(100,task.progress+20);}render();});side.append(advance);}const del=document.createElement("button");del.className="button button-danger";del.textContent="Delete";del.addEventListener("click",()=>{tasks=tasks.filter(t=>t.id!==task.id);render();});side.append(del);card.append(main,side);list.append(card);});updateProgress();}
+document.querySelectorAll(".filter-button").forEach(btn=>btn.addEventListener("click",()=>{currentFilter=btn.dataset.filter;document.querySelectorAll(".filter-button").forEach(b=>{const active=b===btn;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});render();}));
+document.querySelector("#task-form").addEventListener("submit",event=>{event.preventDefault();const data=new FormData(event.currentTarget);tasks.unshift({id:Date.now(),title:String(data.get("title")).trim(),subject:String(data.get("subject")).trim(),dueDate:String(data.get("dueDate")),priority:String(data.get("priority")),progress:0,completed:false});event.currentTarget.reset();currentFilter="ongoing";document.querySelector('[data-filter="ongoing"]').click();});
+document.querySelector("#today-date").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});render();
