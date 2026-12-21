@@ -3,93 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="StudentTaskMate helps students organize school tasks and deadlines.">
-  <title>StudentTaskMate</title>
+  <meta name="description" content="StudentTaskMate student task and deadline tracker">
+  <title>StudentTaskMate | My Tasks</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="StudentTaskMate home">
-      <span class="brand-mark">✓</span>
-      <span>StudentTaskMate</span>
-    </a>
-    <span class="topbar-note">Stay organized. Meet every deadline.</span>
+    <a class="brand" href="index.html"><span class="brand-mark">✓</span><span>StudentTaskMate</span></a>
+    <span class="topbar-note">Plan · Track · Achieve</span>
   </header>
-
   <main class="container">
     <section class="welcome">
-      <div>
-        <p class="eyebrow">STUDENT DASHBOARD</p>
-        <h1>Good day, student!</h1>
-        <p class="muted">Keep track of your schoolwork, one task at a time.</p>
-      </div>
-      <div class="today-card">
-        <span class="today-label">TODAY</span>
-        <strong id="today-date">Loading date…</strong>
-      </div>
+      <div><p class="eyebrow">STUDENT WORKSPACE</p><h1>My Tasks</h1><p class="muted">Stay on track with your assignments and deadlines.</p></div>
+      <div class="today-card"><span class="today-label">TODAY</span><strong id="today-date">Loading…</strong></div>
     </section>
 
-    <section class="stats" aria-label="Task summary">
-      <article class="stat-card">
-        <span class="stat-label">Total tasks</span>
-        <strong id="total-count">0</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Pending</span>
-        <strong id="pending-count">0</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Completed</span>
-        <strong id="completed-count">0</strong>
-      </article>
+    <section class="progress-panel" aria-label="Ongoing task progress">
+      <div class="progress-ring" id="progress-ring"><strong id="progress-percent">0%</strong></div>
+      <div class="progress-copy"><span class="stat-label">ONGOING TASKS</span><strong id="ongoing-count">0 of 0</strong><span class="muted small">Tasks not yet completed</span></div>
     </section>
 
-    <section class="content-grid">
-      <section class="panel add-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">PLAN AHEAD</p>
-            <h2>Add a task</h2>
-          </div>
+    <section class="panel tasks-panel">
+      <div class="panel-heading tasks-heading">
+        <div><p class="eyebrow">YOUR WORKLOAD</p><h2>Task list</h2></div>
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="filter-button" type="button" data-filter="all" aria-pressed="false">All</button>
+          <button class="filter-button active" type="button" data-filter="ongoing" aria-pressed="true">Ongoing</button>
+          <button class="filter-button" type="button" data-filter="done" aria-pressed="false">Done</button>
         </div>
-        <form id="task-form">
-          <label for="task-title">Task title</label>
-          <input id="task-title" name="title" type="text" maxlength="80" placeholder="e.g. Finish research paper" required>
-
-          <label for="task-subject">Subject</label>
-          <input id="task-subject" name="subject" type="text" maxlength="50" placeholder="e.g. Mobile Application Development" required>
-
-          <label for="task-due">Due date</label>
-          <input id="task-due" name="dueDate" type="date" required>
-
-          <button class="button button-primary" type="submit">＋ Add task</button>
-          <p class="form-note">This checkpoint stores tasks temporarily in this browser session.</p>
-        </form>
-      </section>
-
-      <section class="panel tasks-panel">
-        <div class="panel-heading tasks-heading">
-          <div>
-            <p class="eyebrow">YOUR WORKLOAD</p>
-            <h2>My tasks</h2>
-          </div>
-          <div class="filters" role="group" aria-label="Filter tasks">
-            <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">All</button>
-            <button class="filter-button" type="button" data-filter="pending" aria-pressed="false">Pending</button>
-            <button class="filter-button" type="button" data-filter="done" aria-pressed="false">Done</button>
-          </div>
-        </div>
-        <div id="task-list" class="task-list" aria-live="polite"></div>
-        <p id="empty-state" class="empty-state" hidden>
-          <span class="empty-icon">✓</span>
-          <strong>No tasks here yet</strong>
-          <span>Add a task or choose another filter.</span>
-        </p>
-      </section>
+      </div>
+      <div id="task-list" class="task-list" aria-live="polite"></div>
+      <div id="empty-state" class="empty-state" hidden><span class="empty-icon">✓</span><strong>No tasks in this view</strong><span>Add a task or choose another filter.</span></div>
     </section>
 
-    <p class="disclaimer">StudentTaskMate prototype · Sample tasks are provided for demonstration.</p>
+    <section class="panel add-panel">
+      <div class="panel-heading"><div><p class="eyebrow">PLAN AHEAD</p><h2>Add a new task</h2></div></div>
+      <form id="task-form" class="task-form">
+        <div class="field"><label for="task-title">Task title</label><input id="task-title" name="title" maxlength="80" placeholder="e.g. Finish research paper" required></div>
+        <div class="field"><label for="task-subject">Subject</label><input id="task-subject" name="subject" maxlength="50" placeholder="e.g. Mobile App Development" required></div>
+        <div class="field"><label for="task-due">Due date</label><input id="task-due" name="dueDate" type="date" required></div>
+        <div class="field"><label for="task-priority">Priority</label><select id="task-priority" name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+        <button class="button button-primary" type="submit">＋ Add task</button>
+      </form>
+      <p class="form-note">Prototype note: tasks are kept in browser memory and reset when the page is refreshed.</p>
+    </section>
+    <p class="disclaimer">StudentTaskMate · Ongoing tasks prototype</p>
   </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="index.html"><span>⌂</span>Home</a>
+    <a class="selected" href="#tasks"><span>☑</span>My Tasks</a>
+    <a href="#progress"><span>▥</span>Statistics</a>
+    <a href="#settings"><span>⚙</span>Settings</a>
+  </nav>
 </body>
 </html>
